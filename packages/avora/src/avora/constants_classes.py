@@ -176,6 +176,9 @@ class AvoraConstants:
     DEBUG_FLAG = "--debug"
     DEBUG_FLAG_GENERAL = "debug"
     DEBUG_FLAG_SHORT = "-d"
+    DIFF_DATA_NUMBER_ATTRIBUTE_ERROR_MESSAGE = (
+        "Failure to retrieve data-number attribute from HTML element. Please ensure the HTML is valid."
+    )
     # the next constants are out of alphabetical order intentionally
     MAIN_BRANCH_NAME = "main"
     UPDATED_BRANCHES_DICT_KEY = "updated_branches"

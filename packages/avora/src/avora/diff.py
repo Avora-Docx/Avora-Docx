@@ -27,7 +27,12 @@ def delete_tag(
             i.decompose()
             continue
 
-        if i[c.DATA_NUMBER_HTML_ATTRIBUTE] in get_data_number(c, old_changed_strings):
+        try:
+            data_number = i[c.DATA_NUMBER_HTML_ATTRIBUTE]
+        except KeyError:
+            raise AvoraException(c.DIFF_DATA_NUMBER_ATTRIBUTE_ERROR_MESSAGE)
+
+        if data_number in get_data_number(c, old_changed_strings):
             if c.CLASS_HTML_ATTRIBUTE in i.attrs:
                 i[
                     c.CLASS_HTML_ATTRIBUTE
@@ -65,12 +70,12 @@ def format_redline_html(
         if tag == c.REPLACE_OPCODE:
 
             redline = replace_tag(c, old_changed_strings, new_changed_strings, soup)
-        if tag == c.INSERT_OPCODE:
-
-            redline = insert_tag(c, new_changed_strings, i1, soup)
         if tag == c.DELETE_OPCODE:
 
             redline = delete_tag(c, old_changed_strings, soup)
+        if tag == c.INSERT_OPCODE:
+
+            redline = insert_tag(c, new_changed_strings, i1, soup)
     return redline
 
 
@@ -145,12 +150,11 @@ def insert_tag(
     place and returns it.
     """
 
-    tags = soup.find_all()
-
-    for i in tags:
+    for i in soup.find_all():
         if i.name == c.STYLE_TAG_NAME:
             i.decompose()
-            continue
+
+    tags = soup.find_all()
     html_fragment = BeautifulSoup(
         c.EMPTY_STRING.join(new_changed_strings), c.HTML_PARSER
     )
@@ -236,7 +240,13 @@ def replace_tag(
         if i.name == c.STYLE_TAG_NAME:
             i.decompose()
             continue
-        if i[c.DATA_NUMBER_HTML_ATTRIBUTE] in get_data_number(c, old_changed_strings):
+
+        try:
+            data_number = i[c.DATA_NUMBER_HTML_ATTRIBUTE]
+        except KeyError:
+            raise AvoraException(c.DIFF_DATA_NUMBER_ATTRIBUTE_ERROR_MESSAGE)
+
+        if data_number in get_data_number(c, old_changed_strings):
             match.append(i)
 
     for i in html_fragment.find_all():
@@ -269,7 +279,13 @@ def strip_number_attribute(c: AvoraConstants, soup: BeautifulSoup) -> BeautifulS
 
     for i in soup.find_all():
         if c.DATA_NUMBER_HTML_ATTRIBUTE in i.attrs:
-            del i[c.DATA_NUMBER_HTML_ATTRIBUTE]
+
+            try:
+                data_number = i[c.DATA_NUMBER_HTML_ATTRIBUTE]
+            except KeyError:
+                raise AvoraException(c.DIFF_DATA_NUMBER_ATTRIBUTE_ERROR_MESSAGE)
+
+            del data_number
     return soup
 
 
