@@ -281,11 +281,11 @@ def strip_number_attribute(c: AvoraConstants, soup: BeautifulSoup) -> BeautifulS
         if c.DATA_NUMBER_HTML_ATTRIBUTE in i.attrs:
 
             try:
-                data_number = i[c.DATA_NUMBER_HTML_ATTRIBUTE]
+                i[c.DATA_NUMBER_HTML_ATTRIBUTE]
             except KeyError:
                 raise AvoraException(c.DIFF_DATA_NUMBER_ATTRIBUTE_ERROR_MESSAGE)
 
-            del data_number
+            del i[c.DATA_NUMBER_HTML_ATTRIBUTE]
     return soup
 
 

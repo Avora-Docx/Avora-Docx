@@ -190,6 +190,9 @@ AVORA_CONSTANTS_SNAPSHOT: dict[str, object] = {
         "You cannot delete 'main'. Please try deleting another branch."
     ),
     "DIFF_COMMAND_NAME": "diff",
+    "DIFF_DATA_NUMBER_ATTRIBUTE_ERROR_MESSAGE": (
+        "Failure to retrieve data-number attribute from HTML element. Please ensure the HTML is valid."
+    ),
     "DIFF_ERROR_MESSAGE": "Failed to generate diff output. Please try again.",
     "DIFF_NO_CHANGES_ERROR_MESSAGE": (
         "No differences found between the current document and the entered commit."
