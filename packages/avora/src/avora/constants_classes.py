@@ -195,6 +195,10 @@ class AvoraConstants:
             font-family: Arial, Helvetica, sans-serif;
         }
 
+        span.inserted, span.deleted {
+            display: inline;
+        }
+
         .inserted {
             background-color: #d4fcbc;
             display: block;
@@ -220,6 +224,9 @@ class AvoraConstants:
         "You cannot delete 'main'. Please try deleting another branch."
     )
     DIFF_ERROR_MESSAGE = "Failed to generate diff output. Please try again."
+    DIFF_INNER_TEXT_ERROR_MESSAGE = (
+        "No inner text found for the diff operation. Please ensure the document is valid and try again."
+    )
     DIFF_NO_CHANGES_ERROR_MESSAGE = (
         "No differences found between the current document and the entered commit."
     )
@@ -239,6 +246,7 @@ class AvoraConstants:
         "The entered file '{file_path}' does not exist. Please provide a valid file "
         "path to an existing file."
     )
+    EQUAL_OPCODE = "equal"
     EXPECTED_ERROR_EXIT_CODE = 1
     FILE_START_POSITION = 0
     FIRST_ELEMENT_INDEX = 0
@@ -490,6 +498,8 @@ class AvoraConstants:
         "Failed to copy commit file during branch switch. Please try again."
     )
     SWITCH_SUCCESS_MESSAGE_TEMPLATE = "Successfully switched to branch '{branch_name}'."
+    TAG_END = ">"
+    TAG_START = "<"
     TAGS_TO_UNWRAP = (
         "b",
         "i",

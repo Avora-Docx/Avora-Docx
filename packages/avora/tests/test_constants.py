@@ -150,6 +150,10 @@ class AvoraTestConstants:
             font-family: Arial, Helvetica, sans-serif;
         }
 
+        span.inserted, span.deleted {
+            display: inline;
+        }
+
         .inserted {
             background-color: #d4fcbc;
             display: block;
@@ -781,6 +785,10 @@ class AvoraTestConstants:
     <style>
         * {
             font-family: Arial, Helvetica, sans-serif;
+        }
+
+        span.inserted, span.deleted {
+            display: inline;
         }
 
         .inserted {

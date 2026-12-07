@@ -11,6 +11,7 @@ from avora.repository_layout import (
     RepositoryStatus,
 )
 from bs4 import BeautifulSoup
+from html.parser import HTMLParser
 
 
 def delete_tag(
@@ -30,7 +31,7 @@ def delete_tag(
         try:
             data_number = i[c.DATA_NUMBER_HTML_ATTRIBUTE]
         except KeyError:
-            raise AvoraException(c.DIFF_DATA_NUMBER_ATTRIBUTE_ERROR_MESSAGE)
+            continue
 
         if data_number in get_data_number(c, old_changed_strings):
             if c.CLASS_HTML_ATTRIBUTE in i.attrs:
@@ -232,42 +233,81 @@ def replace_tag(
     it.
     """
 
-    html_fragment = BeautifulSoup(
-        c.EMPTY_STRING.join(new_changed_strings), c.HTML_PARSER
-    )
-    match = []
-    for i in soup.find_all():
-        if i.name == c.STYLE_TAG_NAME:
-            i.decompose()
+    def is_inner_text(
+        string: str, start: int, stop: int, step: int = 1
+    ) -> bool | None:
+        for i in range(start, stop, step):
+            if step == -1:
+                if string[i] == c.TAG_START:
+                    return False
+                if string[i] == c.TAG_END:
+                    return True
+            else:
+                if string[i] == c.TAG_START:
+                    return True
+                if string[i] == c.TAG_END:
+                    return False
+
+        return None
+
+    new_string = c.EMPTY_STRING.join(new_changed_strings)
+    old_string = c.EMPTY_STRING.join(old_changed_strings)
+
+    fragments = []
+
+    for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(
+        None, old_string, new_string
+    ).get_opcodes():
+        boundaries = [
+            (old_string, i1 - 1, -1, -1),
+            (old_string, i2 + 1, len(old_string), 1),
+            (new_string, j1 - 1, -1, -1),
+            (new_string, j2 + 1, len(new_string), 1),
+        ]
+        inner_text = None
+        for i in boundaries:
+            if inner_text is None:
+                temp_inner_text = is_inner_text(*i)
+                if temp_inner_text is not None:
+                    inner_text = temp_inner_text
+
+        if inner_text is None:
+            raise AvoraException(c.DIFF_INNER_TEXT_ERROR_MESSAGE)
+
+        print(f"replace: {tag}, old string: {old_string[i1:i2]}, new string: {new_string[j1:j2]}, inner text: {inner_text}")
+
+        if tag == c.EQUAL_OPCODE:
+            fragments.append(new_string[j1:j2])
+
+        if tag == c.REPLACE_OPCODE and inner_text:
+            diff_fragment = (f"<span class='{c.INSERTED_HTML_ATTRIBUTE_VALUE}'>" + new_string[j1:j2] + "</span>")
+            fragments.append(diff_fragment + f"<span class='{c.DELETED_HTML_ATTRIBUTE_VALUE}'>" + old_string[i1:i2] + f"</span>")
+
+        if tag == c.DELETE_OPCODE and inner_text:
+            fragments.append(f"<span class='{c.DELETED_HTML_ATTRIBUTE_VALUE}'>" + old_string[i1:i2] + f"</span>")
+
+        if tag == c.INSERT_OPCODE:
+            fragments.append(f"<span class='{c.INSERTED_HTML_ATTRIBUTE_VALUE}'>" + new_string[j1:j2] + f"</span>")
+    
+    old_data_numbers = get_data_number(c, old_changed_strings)
+    replacement = BeautifulSoup(c.EMPTY_STRING.join(fragments), c.HTML_PARSER)
+
+    replaced = False
+    for tag in list(soup.find_all()):
+        if tag.name == c.STYLE_TAG_NAME:
+            continue
+        try:
+            data_number = tag[c.DATA_NUMBER_HTML_ATTRIBUTE]
+        except KeyError:
             continue
 
-        try:
-            data_number = i[c.DATA_NUMBER_HTML_ATTRIBUTE]
-        except KeyError:
-            raise AvoraException(c.DIFF_DATA_NUMBER_ATTRIBUTE_ERROR_MESSAGE)
+        if data_number in old_data_numbers:
+            if not replaced:
+                for item in list(replacement.contents):
+                    tag.insert_before(item)
+                replaced = True
+            tag.decompose()
 
-        if data_number in get_data_number(c, old_changed_strings):
-            match.append(i)
-
-    for i in html_fragment.find_all():
-        if i.name:
-            if c.CLASS_HTML_ATTRIBUTE in i.attrs:
-                i[
-                    c.CLASS_HTML_ATTRIBUTE
-                ].append(  # pyright: ignore [reportAttributeAccessIssue]
-                    c.INSERTED_HTML_ATTRIBUTE_VALUE
-                )
-            else:
-                i[c.CLASS_HTML_ATTRIBUTE] = [  # pyright: ignore [reportArgumentType]
-                    c.INSERTED_HTML_ATTRIBUTE_VALUE
-                ]
-    if match:
-        match[c.LAST_TAG_INDEX].insert_after(html_fragment)
-        for i in match:
-            if c.CLASS_HTML_ATTRIBUTE in i.attrs:
-                i[c.CLASS_HTML_ATTRIBUTE].append(c.DELETED_HTML_ATTRIBUTE_VALUE)
-            else:
-                i[c.CLASS_HTML_ATTRIBUTE] = [c.DELETED_HTML_ATTRIBUTE_VALUE]
     return soup
 
 
