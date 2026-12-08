@@ -236,34 +236,9 @@ def replace_tag(
     it.
     """
 
-    new_string = BeautifulSoup(c.EMPTY_STRING.join(new_changed_strings), c.HTML_PARSER).get_text()
-    old_string = BeautifulSoup(c.EMPTY_STRING.join(old_changed_strings), c.HTML_PARSER).get_text()
-
-    fragments = []
-
-    for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(
-        None, old_string, new_string
-    ).get_opcodes():
-
-        print(f"replace: {tag}, old string: {old_string[i1:i2]}, new string: {new_string[j1:j2]}")
-
-        if tag == c.EQUAL_OPCODE:
-            fragments.append(new_string[j1:j2])
-
-        if tag == c.REPLACE_OPCODE:
-            diff_fragment = (f"<span class='{c.INSERTED_HTML_ATTRIBUTE_VALUE}'>" + new_string[j1:j2] + "</span>")
-            fragments.append(diff_fragment + f"<span class='{c.DELETED_HTML_ATTRIBUTE_VALUE}'>" + old_string[i1:i2] + f"</span>")
-
-        if tag == c.DELETE_OPCODE:
-            fragments.append(f"<span class='{c.DELETED_HTML_ATTRIBUTE_VALUE}'>" + old_string[i1:i2] + f"</span>")
-
-        if tag == c.INSERT_OPCODE:
-            fragments.append(f"<span class='{c.INSERTED_HTML_ATTRIBUTE_VALUE}'>" + new_string[j1:j2] + f"</span>")
-    
     old_data_numbers = get_data_number(c, old_changed_strings)
-    replacement = BeautifulSoup(c.EMPTY_STRING.join(fragments), c.HTML_PARSER)
 
-    replaced = False
+    matching_tags = []
     for tag in list(soup.find_all()):
         if tag.name == c.STYLE_TAG_NAME:
             continue
@@ -273,11 +248,54 @@ def replace_tag(
             continue
 
         if data_number in old_data_numbers:
-            if not replaced:
-                for item in list(replacement.contents):
-                    tag.insert_before(item)
-                replaced = True
-            tag.decompose()
+            matching_tags.append(tag)
+
+    for i, tag in enumerate(matching_tags):
+        if c.CLASS_HTML_ATTRIBUTE in tag.attrs:
+            tag[c.CLASS_HTML_ATTRIBUTE].append(c.DELETED_HTML_ATTRIBUTE_VALUE)
+        else:
+            tag[c.CLASS_HTML_ATTRIBUTE] = [c.DELETED_HTML_ATTRIBUTE_VALUE]
+
+    min_len = min(len(old_changed_strings), len(new_changed_strings))
+    
+    for i in range(min_len):
+        old_tag_html = old_changed_strings[i]
+        new_tag_html = new_changed_strings[i]
+
+        old_text = BeautifulSoup(old_tag_html, c.HTML_PARSER).get_text()
+        new_text = BeautifulSoup(new_tag_html, c.HTML_PARSER).get_text()
+
+        fragments = []
+        for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(
+            None, old_text, new_text
+        ).get_opcodes():
+            if tag == c.EQUAL_OPCODE:
+                fragments.append(new_text[j1:j2])
+            elif tag == c.REPLACE_OPCODE:
+                fragments.append(f"<span class='{c.INSERTED_HTML_ATTRIBUTE_VALUE}'>" + new_text[j1:j2] + "</span>")
+                fragments.append(f"<span class='{c.DELETED_HTML_ATTRIBUTE_VALUE}'>" + old_text[i1:i2] + f"</span>")
+            elif tag == c.DELETE_OPCODE:
+                fragments.append(f"<span class='{c.DELETED_HTML_ATTRIBUTE_VALUE}'>" + old_text[i1:i2] + f"</span>")
+            elif tag == c.INSERT_OPCODE:
+                fragments.append(f"<span class='{c.INSERTED_HTML_ATTRIBUTE_VALUE}'>" + new_text[j1:j2] + f"</span>")
+
+        if fragments:
+            replacement = BeautifulSoup(c.EMPTY_STRING.join(fragments), c.HTML_PARSER)
+            target_tag = matching_tags[i] if i < len(matching_tags) else matching_tags[-1]
+            for item in list(replacement.contents):
+                target_tag.insert_after(item)
+
+    if len(new_changed_strings) > len(old_changed_strings):
+        extra_new = new_changed_strings[min_len:]
+        for new_tag_html in extra_new:
+            new_text = BeautifulSoup(new_tag_html, c.HTML_PARSER).get_text()
+            if new_text:
+                fragment = f"<span class='{c.INSERTED_HTML_ATTRIBUTE_VALUE}'>" + new_text + "</span>"
+                replacement = BeautifulSoup(fragment, c.HTML_PARSER)
+                target_tag = matching_tags[-1] if matching_tags else None
+                if target_tag:
+                    for item in list(replacement.contents):
+                        target_tag.insert_after(item)
 
     return soup
 
