@@ -233,57 +233,25 @@ def replace_tag(
     it.
     """
 
-    def is_inner_text(
-        string: str, start: int, stop: int, step: int = 1
-    ) -> bool | None:
-        for i in range(start, stop, step):
-            if step == -1:
-                if string[i] == c.TAG_START:
-                    return False
-                if string[i] == c.TAG_END:
-                    return True
-            else:
-                if string[i] == c.TAG_START:
-                    return True
-                if string[i] == c.TAG_END:
-                    return False
-
-        return None
-
-    new_string = c.EMPTY_STRING.join(new_changed_strings)
-    old_string = c.EMPTY_STRING.join(old_changed_strings)
+    new_string = BeautifulSoup(c.EMPTY_STRING.join(new_changed_strings), c.HTML_PARSER).get_text()
+    old_string = BeautifulSoup(c.EMPTY_STRING.join(old_changed_strings), c.HTML_PARSER).get_text()
 
     fragments = []
 
     for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(
         None, old_string, new_string
     ).get_opcodes():
-        boundaries = [
-            (old_string, i1 - 1, -1, -1),
-            (old_string, i2 + 1, len(old_string), 1),
-            (new_string, j1 - 1, -1, -1),
-            (new_string, j2 + 1, len(new_string), 1),
-        ]
-        inner_text = None
-        for i in boundaries:
-            if inner_text is None:
-                temp_inner_text = is_inner_text(*i)
-                if temp_inner_text is not None:
-                    inner_text = temp_inner_text
 
-        if inner_text is None:
-            raise AvoraException(c.DIFF_INNER_TEXT_ERROR_MESSAGE)
-
-        print(f"replace: {tag}, old string: {old_string[i1:i2]}, new string: {new_string[j1:j2]}, inner text: {inner_text}")
+        print(f"replace: {tag}, old string: {old_string[i1:i2]}, new string: {new_string[j1:j2]}")
 
         if tag == c.EQUAL_OPCODE:
             fragments.append(new_string[j1:j2])
 
-        if tag == c.REPLACE_OPCODE and inner_text:
+        if tag == c.REPLACE_OPCODE:
             diff_fragment = (f"<span class='{c.INSERTED_HTML_ATTRIBUTE_VALUE}'>" + new_string[j1:j2] + "</span>")
             fragments.append(diff_fragment + f"<span class='{c.DELETED_HTML_ATTRIBUTE_VALUE}'>" + old_string[i1:i2] + f"</span>")
 
-        if tag == c.DELETE_OPCODE and inner_text:
+        if tag == c.DELETE_OPCODE:
             fragments.append(f"<span class='{c.DELETED_HTML_ATTRIBUTE_VALUE}'>" + old_string[i1:i2] + f"</span>")
 
         if tag == c.INSERT_OPCODE:
@@ -291,6 +259,10 @@ def replace_tag(
     
     old_data_numbers = get_data_number(c, old_changed_strings)
     replacement = BeautifulSoup(c.EMPTY_STRING.join(fragments), c.HTML_PARSER)
+
+    # print(f"Old String: {old_string}")
+    # print(f"New String: {new_string}")
+    # print(replacement.prettify())
 
     replaced = False
     for tag in list(soup.find_all()):
