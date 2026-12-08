@@ -11,7 +11,6 @@ from avora.repository_layout import (
     RepositoryStatus,
 )
 from bs4 import BeautifulSoup
-from html.parser import HTMLParser
 
 
 def delete_tag(
@@ -66,8 +65,12 @@ def format_redline_html(
     for tag, i1, i2, j1, j2 in reversed(
         difflib.SequenceMatcher(None, past_version, current_version).get_opcodes()
     ):
+        
         old_changed_strings = commit_identifier_list[i1:i2]
         new_changed_strings = document_current_version_list[j1:j2]
+
+        print(len(old_changed_strings))
+
         if tag == c.REPLACE_OPCODE:
 
             redline = replace_tag(c, old_changed_strings, new_changed_strings, soup)
@@ -259,10 +262,6 @@ def replace_tag(
     
     old_data_numbers = get_data_number(c, old_changed_strings)
     replacement = BeautifulSoup(c.EMPTY_STRING.join(fragments), c.HTML_PARSER)
-
-    # print(f"Old String: {old_string}")
-    # print(f"New String: {new_string}")
-    # print(replacement.prettify())
 
     replaced = False
     for tag in list(soup.find_all()):
