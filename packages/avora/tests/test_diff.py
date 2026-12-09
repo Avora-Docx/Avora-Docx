@@ -244,19 +244,19 @@ def test_insert_tag_inserts_tags_correctly(
                 '<em data-number="4">italic</em>',
             ],
             ["<div>this is a div</div>", "<p>this is a p</p>"],
-            '<html data-number="0"><body data-number="1"><p data-number="2">Hello <strong class="deleted" data-number="3">bold</strong><span class="inserted">iv</span>d<span class="deleted">bol</span><span class="inserted">this is a </span>, <em class="deleted" data-number="4">italic</em><span class="deleted">lic</span><span class="inserted"> p</span>a<span class="deleted">t</span><span class="inserted">s is </span>i<span class="inserted">th</span>, and <u data-number="5">underlined</u> text.</p></body></html>',
+            '<html data-number="0"><body data-number="1"><p data-number="2">Hello <strong class="deleted" data-number="3">bold</strong><span class="inserted">this is a </span><span class="deleted">bol</span>d<span class="inserted">iv</span>, <em class="deleted" data-number="4">italic</em><span class="inserted">th</span>i<span class="inserted">s is </span><span class="deleted">t</span>a<span class="inserted"> p</span><span class="deleted">lic</span>, and <u data-number="5">underlined</u> text.</p></body></html>',
         ),
         (
             AvoraTestConstants.TEST_DIFF_HTML_2_WITH_DATA_NUMBER,
             ['<b data-number="3">bold</b>', '<i data-number="4">italic</i>'],
             ["<div>this is a div</div>", "<p>this is a p</p>"],
-            '<html data-number="0"><body data-number="1"><h2 data-number="2">Testing <b class="deleted" data-number="3">bold</b><span class="inserted">iv</span>d<span class="deleted">bol</span><span class="inserted">this is a </span> and <i class="deleted" data-number="4">italic</i><span class="deleted">lic</span><span class="inserted"> p</span>a<span class="deleted">t</span><span class="inserted">s is </span>i<span class="inserted">th</span> with <u data-number="5">underline</u>.</h2></body></html>',
+            '<html data-number="0"><body data-number="1"><h2 data-number="2">Testing <b class="deleted" data-number="3">bold</b><span class="inserted">this is a </span><span class="deleted">bol</span>d<span class="inserted">iv</span> and <i class="deleted" data-number="4">italic</i><span class="inserted">th</span>i<span class="inserted">s is </span><span class="deleted">t</span>a<span class="inserted"> p</span><span class="deleted">lic</span> with <u data-number="5">underline</u>.</h2></body></html>',
         ),
         (
             "<html data-number='0'><body data-number='1'><style data-number='2'>x</style><p class='foo' data-number='3'>Hello</p></body></html>",
             ["<p data-number='3'>Hello</p>"],
             ["<p class='bar'>new</p>"],
-            '<html data-number=\'0\'><body data-number=\'1\'><style data-number=\'2\'>x</style><p class="foo deleted" data-number=\'3\'>Hello</p><span class="deleted">llo</span><span class="inserted">w</span>e<span class="deleted">H</span><span class="inserted">n</span></body></html>',
+            '<html data-number=\'0\'><body data-number=\'1\'><style data-number=\'2\'>x</style><p class="foo deleted" data-number=\'3\'>Hello</p><span class="inserted">n</span><span class="deleted">H</span>e<span class="inserted">w</span><span class="deleted">llo</span></body></html>',
         ),
     ],
 )
@@ -332,7 +332,7 @@ def test_get_data_number_returns_set_of_data_numbers(
                 '<p data-number="5">Fourth</p>',
             ],
             '<p data-number="0">First bold paragraph.</p><h2 data-number="2">Second italic heading.</h2><li data-number="5">Third underlined item.</li>',
-            '<p class="deleted" data-number="0">First bold paragraph.</p><span class="deleted">ragraph.</span><span class="inserted">ted</span>a<span class="inserted">d</span>p<span class="inserted">italic heading. U</span>d <span class="deleted">l</span><span class="inserted">n</span>o<span class="deleted">First b</span><span class="inserted">Sec</span><h2 class="deleted" data-number="2">Second italic heading.</h2><li data-number="5">Third underlined item.</li><p class="inserted" data-number="5">Fourth</p>',
+            '<p class="deleted" data-number="0">First bold paragraph.</p><span class="inserted">Sec</span><span class="deleted">First b</span>o<span class="inserted">n</span><span class="deleted">l</span>d <span class="inserted">italic heading. U</span>p<span class="inserted">d</span>a<span class="inserted">ted</span><span class="deleted">ragraph.</span><h2 class="deleted" data-number="2">Second italic heading.</h2><li data-number="5">Third underlined item.</li><p class="inserted" data-number="5">Fourth</p>',
         ),
         (
             [
@@ -356,7 +356,7 @@ def test_get_data_number_returns_set_of_data_numbers(
                 '<p data-number="4">4th</p>',
             ],
             '<h1 data-number="0">Project Overview</h1><p data-number="1">Review the first draft before adding new details.</p><li data-number="5">Check the formatting.</li>',
-            '<h1 data-number="0">Project Overview</h1><p class="deleted" data-number="1">Review the first draft before adding new details.</p><span class="deleted">etails.</span>d<span class="deleted">w </span>e<span class="deleted">n</span><span class="inserted">Edit</span> <span class="inserted">.</span>ing<span class="deleted">dd</span><span class="inserted">tt</span>a<span class="deleted">e </span><span class="inserted">m</span>or<span class="deleted">irst draft bef</span> the f<span class="deleted">view</span><span class="inserted">ck</span>e<span class="deleted">R</span><span class="inserted">Ch</span><li class="deleted" data-number="5">Check the formatting.</li><span class="deleted">e formatting.</span>th<span class="deleted">Check </span><span class="inserted">4</span>',
+            '<h1 data-number="0">Project Overview</h1><p class="deleted" data-number="1">Review the first draft before adding new details.</p><span class="inserted">Ch</span><span class="deleted">R</span>e<span class="inserted">ck</span><span class="deleted">view</span> the f<span class="deleted">irst draft bef</span>or<span class="inserted">m</span><span class="deleted">e </span>a<span class="inserted">tt</span><span class="deleted">dd</span>ing<span class="inserted">.</span> <span class="inserted">Edit</span><span class="deleted">n</span>e<span class="deleted">w </span>d<span class="deleted">etails.</span><li class="deleted" data-number="5">Check the formatting.</li><span class="inserted">4</span><span class="deleted">Check </span>th<span class="deleted">e formatting.</span>',
         ),
         (
             ["<p>a</p>", "<p>b</p>"],
