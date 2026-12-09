@@ -403,12 +403,6 @@ def strip_number_attribute(c: AvoraConstants, soup: BeautifulSoup) -> BeautifulS
 
     for i in soup.find_all():
         if c.DATA_NUMBER_HTML_ATTRIBUTE in i.attrs:
-
-            try:
-                i[c.DATA_NUMBER_HTML_ATTRIBUTE]
-            except KeyError:
-                raise AvoraException(c.DIFF_DATA_NUMBER_ATTRIBUTE_ERROR_MESSAGE)
-
             del i[c.DATA_NUMBER_HTML_ATTRIBUTE]
     return soup
 
