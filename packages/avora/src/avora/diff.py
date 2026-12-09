@@ -301,8 +301,10 @@ def replace_tag(
             target_tag = (
                 matching_tags[i] if i < len(matching_tags) else matching_tags[-1]
             )
+            last = target_tag
             for item in list(new_tag.contents):
-                target_tag.insert_after(item)
+                last.insert_after(item)
+                last = item
         else:
             old_text = BeautifulSoup(old_tag_html, c.HTML_PARSER).get_text()
             new_text = BeautifulSoup(new_tag_html, c.HTML_PARSER).get_text()
@@ -352,8 +354,10 @@ def replace_tag(
                 target_tag = (
                     matching_tags[i] if i < len(matching_tags) else matching_tags[-1]
                 )
+                last = target_tag
                 for item in list(replacement.contents):
-                    target_tag.insert_after(item)
+                    last.insert_after(item)
+                    last = item
 
     if len(new_changed_strings) > len(old_changed_strings):
         extra_new = new_changed_strings[min_len:]
@@ -374,8 +378,10 @@ def replace_tag(
                         ] = [c.INSERTED_HTML_ATTRIBUTE_VALUE]
                 target_tag = matching_tags[-1] if matching_tags else None
                 if target_tag:
+                    last = target_tag
                     for item in list(new_tag.contents):
-                        target_tag.insert_after(item)
+                        last.insert_after(item)
+                        last = item
             else:
                 new_text = BeautifulSoup(new_tag_html, c.HTML_PARSER).get_text()
                 if new_text:
@@ -389,8 +395,10 @@ def replace_tag(
                     replacement = BeautifulSoup(fragment, c.HTML_PARSER)
                     target_tag = matching_tags[-1] if matching_tags else None
                     if target_tag:
+                        last = target_tag
                         for item in list(replacement.contents):
-                            target_tag.insert_after(item)
+                            last.insert_after(item)
+                            last = item
 
     return soup
 
