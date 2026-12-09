@@ -487,6 +487,8 @@ class AvoraConstants:
     SOURCE_FILE_DOES_NOT_EXIST_ERROR_MESSAGE_TEMPLATE = (
         "Source file '{file_name}' does not exist."
     )
+    SPAN_DIFF_CLOSE = "</span>"
+    SPAN_DIFF_OPEN_TEMPLATE = "<span class='{class_name}'>"
     STATUS_CODE_MESSAGE_TEMPLATE = "Status Code: {status_code}"
     STORE_TRUE_ACTION = "store_true"
     STYLE_TAG_NAME = "style"

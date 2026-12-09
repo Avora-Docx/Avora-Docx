@@ -40,7 +40,7 @@ def delete_tag(
                     c.DELETED_HTML_ATTRIBUTE_VALUE
                 )
             else:
-                i[c.CLASS_HTML_ATTRIBUTE] = [  # pyright: ignore [reportArgumentType]
+                i[c.CLASS_HTML_ATTRIBUTE] = [ # pyright: ignore [reportArgumentType]
                     c.DELETED_HTML_ATTRIBUTE_VALUE
                 ]
     return soup
@@ -65,11 +65,9 @@ def format_redline_html(
     for tag, i1, i2, j1, j2 in reversed(
         difflib.SequenceMatcher(None, past_version, current_version).get_opcodes()
     ):
-        
+
         old_changed_strings = commit_identifier_list[i1:i2]
         new_changed_strings = document_current_version_list[j1:j2]
-
-        print(len(old_changed_strings))
 
         if tag == c.REPLACE_OPCODE:
 
@@ -262,40 +260,93 @@ def replace_tag(
         old_tag_html = old_changed_strings[i]
         new_tag_html = new_changed_strings[i]
 
-        old_text = BeautifulSoup(old_tag_html, c.HTML_PARSER).get_text()
-        new_text = BeautifulSoup(new_tag_html, c.HTML_PARSER).get_text()
+        old_tag_parsed = BeautifulSoup(old_tag_html, c.HTML_PARSER).find()
+        new_tag_parsed = BeautifulSoup(new_tag_html, c.HTML_PARSER).find()
 
-        fragments = []
-        for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(
-            None, old_text, new_text
-        ).get_opcodes():
-            if tag == c.EQUAL_OPCODE:
-                fragments.append(new_text[j1:j2])
-            elif tag == c.REPLACE_OPCODE:
-                fragments.append(f"<span class='{c.INSERTED_HTML_ATTRIBUTE_VALUE}'>" + new_text[j1:j2] + "</span>")
-                fragments.append(f"<span class='{c.DELETED_HTML_ATTRIBUTE_VALUE}'>" + old_text[i1:i2] + f"</span>")
-            elif tag == c.DELETE_OPCODE:
-                fragments.append(f"<span class='{c.DELETED_HTML_ATTRIBUTE_VALUE}'>" + old_text[i1:i2] + f"</span>")
-            elif tag == c.INSERT_OPCODE:
-                fragments.append(f"<span class='{c.INSERTED_HTML_ATTRIBUTE_VALUE}'>" + new_text[j1:j2] + f"</span>")
+        old_attrs = {}
+        new_attrs = {}
+        if old_tag_parsed is not None:
+            old_attrs = {k: v for k, v in old_tag_parsed.attrs.items() if k != c.DATA_NUMBER_HTML_ATTRIBUTE}
+        if new_tag_parsed is not None:
+            new_attrs = {k: v for k, v in new_tag_parsed.attrs.items() if k != c.DATA_NUMBER_HTML_ATTRIBUTE}
 
-        if fragments:
-            replacement = BeautifulSoup(c.EMPTY_STRING.join(fragments), c.HTML_PARSER)
+        same_tag_type = (
+            old_tag_parsed is not None
+            and new_tag_parsed is not None
+            and old_tag_parsed.name == new_tag_parsed.name
+            and old_attrs == new_attrs
+        )
+
+        if same_tag_type:
+            new_tag = BeautifulSoup(new_tag_html, c.HTML_PARSER)
+            for new_tag_item in new_tag.find_all():
+                if c.CLASS_HTML_ATTRIBUTE in new_tag_item.attrs:
+                    new_tag_item[
+                        c.CLASS_HTML_ATTRIBUTE
+                    ].append( # pyright: ignore [reportAttributeAccessIssue]
+                        c.INSERTED_HTML_ATTRIBUTE_VALUE
+                    )
+                else:
+                    new_tag_item[ # pyright: ignore [reportArgumentType]
+                        c.CLASS_HTML_ATTRIBUTE
+                    ] = [c.INSERTED_HTML_ATTRIBUTE_VALUE]
             target_tag = matching_tags[i] if i < len(matching_tags) else matching_tags[-1]
-            for item in list(replacement.contents):
+            for item in list(new_tag.contents):
                 target_tag.insert_after(item)
+        else:
+            old_text = BeautifulSoup(old_tag_html, c.HTML_PARSER).get_text()
+            new_text = BeautifulSoup(new_tag_html, c.HTML_PARSER).get_text()
+
+            fragments = []
+            for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(
+                None, old_text, new_text
+            ).get_opcodes():
+                if tag == c.EQUAL_OPCODE:
+                    fragments.append(new_text[j1:j2])
+                elif tag == c.REPLACE_OPCODE:
+                    fragments.append(c.SPAN_DIFF_OPEN_TEMPLATE.format(class_name=c.INSERTED_HTML_ATTRIBUTE_VALUE) + new_text[j1:j2] + c.SPAN_DIFF_CLOSE)
+                    fragments.append(c.SPAN_DIFF_OPEN_TEMPLATE.format(class_name=c.DELETED_HTML_ATTRIBUTE_VALUE) + old_text[i1:i2] + c.SPAN_DIFF_CLOSE)
+                elif tag == c.DELETE_OPCODE:
+                    fragments.append(c.SPAN_DIFF_OPEN_TEMPLATE.format(class_name=c.DELETED_HTML_ATTRIBUTE_VALUE) + old_text[i1:i2] + c.SPAN_DIFF_CLOSE)
+                elif tag == c.INSERT_OPCODE:
+                    fragments.append(c.SPAN_DIFF_OPEN_TEMPLATE.format(class_name=c.INSERTED_HTML_ATTRIBUTE_VALUE) + new_text[j1:j2] + c.SPAN_DIFF_CLOSE)
+
+            if fragments:
+                replacement = BeautifulSoup(c.EMPTY_STRING.join(fragments), c.HTML_PARSER)
+                target_tag = matching_tags[i] if i < len(matching_tags) else matching_tags[-1]
+                for item in list(replacement.contents):
+                    target_tag.insert_after(item)
 
     if len(new_changed_strings) > len(old_changed_strings):
         extra_new = new_changed_strings[min_len:]
         for new_tag_html in extra_new:
-            new_text = BeautifulSoup(new_tag_html, c.HTML_PARSER).get_text()
-            if new_text:
-                fragment = f"<span class='{c.INSERTED_HTML_ATTRIBUTE_VALUE}'>" + new_text + "</span>"
-                replacement = BeautifulSoup(fragment, c.HTML_PARSER)
+            new_tag_parsed = BeautifulSoup(new_tag_html, c.HTML_PARSER).find()
+            if new_tag_parsed is not None:
+                new_tag = BeautifulSoup(new_tag_html, c.HTML_PARSER)
+                for new_tag_item in new_tag.find_all():
+                    if c.CLASS_HTML_ATTRIBUTE in new_tag_item.attrs:
+                        new_tag_item[
+                            c.CLASS_HTML_ATTRIBUTE
+                        ].append( # pyright: ignore [reportAttributeAccessIssue]
+                            c.INSERTED_HTML_ATTRIBUTE_VALUE
+                        )
+                    else:
+                        new_tag_item[ # pyright: ignore [reportArgumentType]
+                            c.CLASS_HTML_ATTRIBUTE
+                        ] = [c.INSERTED_HTML_ATTRIBUTE_VALUE]
                 target_tag = matching_tags[-1] if matching_tags else None
                 if target_tag:
-                    for item in list(replacement.contents):
+                    for item in list(new_tag.contents):
                         target_tag.insert_after(item)
+            else:
+                new_text = BeautifulSoup(new_tag_html, c.HTML_PARSER).get_text()
+                if new_text:
+                    fragment = c.SPAN_DIFF_OPEN_TEMPLATE.format(class_name=c.INSERTED_HTML_ATTRIBUTE_VALUE) + new_text + c.SPAN_DIFF_CLOSE
+                    replacement = BeautifulSoup(fragment, c.HTML_PARSER)
+                    target_tag = matching_tags[-1] if matching_tags else None
+                    if target_tag:
+                        for item in list(replacement.contents):
+                            target_tag.insert_after(item)
 
     return soup
 
