@@ -239,7 +239,10 @@ def test_insert_tag_inserts_tags_correctly(
     [
         (
             AvoraTestConstants.TEST_DIFF_HTML_1_WITH_DATA_NUMBER,
-            ['<strong data-number="3">bold</strong>', '<em data-number="4">italic</em>'],
+            [
+                '<strong data-number="3">bold</strong>',
+                '<em data-number="4">italic</em>',
+            ],
             ["<div>this is a div</div>", "<p>this is a p</p>"],
             '<html data-number="0"><body data-number="1"><p data-number="2">Hello <strong class="deleted" data-number="3">bold</strong><span class="inserted">iv</span>d<span class="deleted">bol</span><span class="inserted">this is a </span>, <em class="deleted" data-number="4">italic</em><span class="deleted">lic</span><span class="inserted"> p</span>a<span class="deleted">t</span><span class="inserted">s is </span>i<span class="inserted">th</span>, and <u data-number="5">underlined</u> text.</p></body></html>',
         ),
@@ -253,7 +256,7 @@ def test_insert_tag_inserts_tags_correctly(
             "<html data-number='0'><body data-number='1'><style data-number='2'>x</style><p class='foo' data-number='3'>Hello</p></body></html>",
             ["<p data-number='3'>Hello</p>"],
             ["<p class='bar'>new</p>"],
-            "<html data-number='0'><body data-number='1'><style data-number='2'>x</style><p class=\"foo deleted\" data-number='3'>Hello</p><span class=\"deleted\">llo</span><span class=\"inserted\">w</span>e<span class=\"deleted\">H</span><span class=\"inserted\">n</span></body></html>",
+            '<html data-number=\'0\'><body data-number=\'1\'><style data-number=\'2\'>x</style><p class="foo deleted" data-number=\'3\'>Hello</p><span class="deleted">llo</span><span class="inserted">w</span>e<span class="deleted">H</span><span class="inserted">n</span></body></html>',
         ),
     ],
 )
@@ -283,7 +286,7 @@ def test_replace_tag_adds_correct_tags_and_classes(
                 '<em data-number="4">italic</em>',
                 '<u data-number="5">underlined</u>',
             ],
-            ["0", "1", "2", "3", "4","5"],
+            ["0", "1", "2", "3", "4", "5"],
         ),
         (
             [

@@ -176,9 +176,7 @@ class AvoraConstants:
     DEBUG_FLAG = "--debug"
     DEBUG_FLAG_GENERAL = "debug"
     DEBUG_FLAG_SHORT = "-d"
-    DIFF_DATA_NUMBER_ATTRIBUTE_ERROR_MESSAGE = (
-        "Failure to retrieve data-number attribute from HTML element. Please ensure the HTML is valid."
-    )
+    DIFF_DATA_NUMBER_ATTRIBUTE_ERROR_MESSAGE = "Failure to retrieve data-number attribute from HTML element. Please ensure the HTML is valid."
     # the next constants are out of alphabetical order intentionally
     MAIN_BRANCH_NAME = "main"
     UPDATED_BRANCHES_DICT_KEY = "updated_branches"
@@ -224,9 +222,7 @@ class AvoraConstants:
         "You cannot delete 'main'. Please try deleting another branch."
     )
     DIFF_ERROR_MESSAGE = "Failed to generate diff output. Please try again."
-    DIFF_INNER_TEXT_ERROR_MESSAGE = (
-        "No inner text found for the diff operation. Please ensure the document is valid and try again."
-    )
+    DIFF_INNER_TEXT_ERROR_MESSAGE = "No inner text found for the diff operation. Please ensure the document is valid and try again."
     DIFF_NO_CHANGES_ERROR_MESSAGE = (
         "No differences found between the current document and the entered commit."
     )

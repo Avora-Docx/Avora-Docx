@@ -40,7 +40,7 @@ def delete_tag(
                     c.DELETED_HTML_ATTRIBUTE_VALUE
                 )
             else:
-                i[c.CLASS_HTML_ATTRIBUTE] = [ # pyright: ignore [reportArgumentType]
+                i[c.CLASS_HTML_ATTRIBUTE] = [  # pyright: ignore [reportArgumentType]
                     c.DELETED_HTML_ATTRIBUTE_VALUE
                 ]
     return soup
@@ -255,7 +255,7 @@ def replace_tag(
             tag[c.CLASS_HTML_ATTRIBUTE] = [c.DELETED_HTML_ATTRIBUTE_VALUE]
 
     min_len = min(len(old_changed_strings), len(new_changed_strings))
-    
+
     for i in range(min_len):
         old_tag_html = old_changed_strings[i]
         new_tag_html = new_changed_strings[i]
@@ -266,9 +266,17 @@ def replace_tag(
         old_attrs = {}
         new_attrs = {}
         if old_tag_parsed is not None:
-            old_attrs = {k: v for k, v in old_tag_parsed.attrs.items() if k != c.DATA_NUMBER_HTML_ATTRIBUTE}
+            old_attrs = {
+                k: v
+                for k, v in old_tag_parsed.attrs.items()
+                if k != c.DATA_NUMBER_HTML_ATTRIBUTE
+            }
         if new_tag_parsed is not None:
-            new_attrs = {k: v for k, v in new_tag_parsed.attrs.items() if k != c.DATA_NUMBER_HTML_ATTRIBUTE}
+            new_attrs = {
+                k: v
+                for k, v in new_tag_parsed.attrs.items()
+                if k != c.DATA_NUMBER_HTML_ATTRIBUTE
+            }
 
         same_tag_type = (
             old_tag_parsed is not None
@@ -283,14 +291,16 @@ def replace_tag(
                 if c.CLASS_HTML_ATTRIBUTE in new_tag_item.attrs:
                     new_tag_item[
                         c.CLASS_HTML_ATTRIBUTE
-                    ].append( # pyright: ignore [reportAttributeAccessIssue]
+                    ].append(  # pyright: ignore [reportAttributeAccessIssue]
                         c.INSERTED_HTML_ATTRIBUTE_VALUE
                     )
                 else:
-                    new_tag_item[ # pyright: ignore [reportArgumentType]
+                    new_tag_item[  # pyright: ignore [reportArgumentType]
                         c.CLASS_HTML_ATTRIBUTE
                     ] = [c.INSERTED_HTML_ATTRIBUTE_VALUE]
-            target_tag = matching_tags[i] if i < len(matching_tags) else matching_tags[-1]
+            target_tag = (
+                matching_tags[i] if i < len(matching_tags) else matching_tags[-1]
+            )
             for item in list(new_tag.contents):
                 target_tag.insert_after(item)
         else:
@@ -304,16 +314,44 @@ def replace_tag(
                 if tag == c.EQUAL_OPCODE:
                     fragments.append(new_text[j1:j2])
                 elif tag == c.REPLACE_OPCODE:
-                    fragments.append(c.SPAN_DIFF_OPEN_TEMPLATE.format(class_name=c.INSERTED_HTML_ATTRIBUTE_VALUE) + new_text[j1:j2] + c.SPAN_DIFF_CLOSE)
-                    fragments.append(c.SPAN_DIFF_OPEN_TEMPLATE.format(class_name=c.DELETED_HTML_ATTRIBUTE_VALUE) + old_text[i1:i2] + c.SPAN_DIFF_CLOSE)
+                    fragments.append(
+                        c.SPAN_DIFF_OPEN_TEMPLATE.format(
+                            class_name=c.INSERTED_HTML_ATTRIBUTE_VALUE
+                        )
+                        + new_text[j1:j2]
+                        + c.SPAN_DIFF_CLOSE
+                    )
+                    fragments.append(
+                        c.SPAN_DIFF_OPEN_TEMPLATE.format(
+                            class_name=c.DELETED_HTML_ATTRIBUTE_VALUE
+                        )
+                        + old_text[i1:i2]
+                        + c.SPAN_DIFF_CLOSE
+                    )
                 elif tag == c.DELETE_OPCODE:
-                    fragments.append(c.SPAN_DIFF_OPEN_TEMPLATE.format(class_name=c.DELETED_HTML_ATTRIBUTE_VALUE) + old_text[i1:i2] + c.SPAN_DIFF_CLOSE)
+                    fragments.append(
+                        c.SPAN_DIFF_OPEN_TEMPLATE.format(
+                            class_name=c.DELETED_HTML_ATTRIBUTE_VALUE
+                        )
+                        + old_text[i1:i2]
+                        + c.SPAN_DIFF_CLOSE
+                    )
                 elif tag == c.INSERT_OPCODE:
-                    fragments.append(c.SPAN_DIFF_OPEN_TEMPLATE.format(class_name=c.INSERTED_HTML_ATTRIBUTE_VALUE) + new_text[j1:j2] + c.SPAN_DIFF_CLOSE)
+                    fragments.append(
+                        c.SPAN_DIFF_OPEN_TEMPLATE.format(
+                            class_name=c.INSERTED_HTML_ATTRIBUTE_VALUE
+                        )
+                        + new_text[j1:j2]
+                        + c.SPAN_DIFF_CLOSE
+                    )
 
             if fragments:
-                replacement = BeautifulSoup(c.EMPTY_STRING.join(fragments), c.HTML_PARSER)
-                target_tag = matching_tags[i] if i < len(matching_tags) else matching_tags[-1]
+                replacement = BeautifulSoup(
+                    c.EMPTY_STRING.join(fragments), c.HTML_PARSER
+                )
+                target_tag = (
+                    matching_tags[i] if i < len(matching_tags) else matching_tags[-1]
+                )
                 for item in list(replacement.contents):
                     target_tag.insert_after(item)
 
@@ -327,11 +365,11 @@ def replace_tag(
                     if c.CLASS_HTML_ATTRIBUTE in new_tag_item.attrs:
                         new_tag_item[
                             c.CLASS_HTML_ATTRIBUTE
-                        ].append( # pyright: ignore [reportAttributeAccessIssue]
+                        ].append(  # pyright: ignore [reportAttributeAccessIssue]
                             c.INSERTED_HTML_ATTRIBUTE_VALUE
                         )
                     else:
-                        new_tag_item[ # pyright: ignore [reportArgumentType]
+                        new_tag_item[  # pyright: ignore [reportArgumentType]
                             c.CLASS_HTML_ATTRIBUTE
                         ] = [c.INSERTED_HTML_ATTRIBUTE_VALUE]
                 target_tag = matching_tags[-1] if matching_tags else None
@@ -341,7 +379,13 @@ def replace_tag(
             else:
                 new_text = BeautifulSoup(new_tag_html, c.HTML_PARSER).get_text()
                 if new_text:
-                    fragment = c.SPAN_DIFF_OPEN_TEMPLATE.format(class_name=c.INSERTED_HTML_ATTRIBUTE_VALUE) + new_text + c.SPAN_DIFF_CLOSE
+                    fragment = (
+                        c.SPAN_DIFF_OPEN_TEMPLATE.format(
+                            class_name=c.INSERTED_HTML_ATTRIBUTE_VALUE
+                        )
+                        + new_text
+                        + c.SPAN_DIFF_CLOSE
+                    )
                     replacement = BeautifulSoup(fragment, c.HTML_PARSER)
                     target_tag = matching_tags[-1] if matching_tags else None
                     if target_tag:
