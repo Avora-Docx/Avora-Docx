@@ -27,7 +27,12 @@ def delete_tag(
             i.decompose()
             continue
 
-        if i[c.DATA_NUMBER_HTML_ATTRIBUTE] in get_data_number(c, old_changed_strings):
+        try:
+            data_number = i[c.DATA_NUMBER_HTML_ATTRIBUTE]
+        except KeyError:
+            continue
+
+        if data_number in get_data_number(c, old_changed_strings):
             if c.CLASS_HTML_ATTRIBUTE in i.attrs:
                 i[
                     c.CLASS_HTML_ATTRIBUTE
@@ -60,17 +65,19 @@ def format_redline_html(
     for tag, i1, i2, j1, j2 in reversed(
         difflib.SequenceMatcher(None, past_version, current_version).get_opcodes()
     ):
+
         old_changed_strings = commit_identifier_list[i1:i2]
         new_changed_strings = document_current_version_list[j1:j2]
+
         if tag == c.REPLACE_OPCODE:
 
             redline = replace_tag(c, old_changed_strings, new_changed_strings, soup)
-        if tag == c.INSERT_OPCODE:
-
-            redline = insert_tag(c, new_changed_strings, i1, soup)
         if tag == c.DELETE_OPCODE:
 
             redline = delete_tag(c, old_changed_strings, soup)
+        if tag == c.INSERT_OPCODE:
+
+            redline = insert_tag(c, new_changed_strings, i1, soup)
     return redline
 
 
@@ -114,22 +121,22 @@ def generate_diff_output(
     )
 
 
-def get_data_number(c: AvoraConstants, tag_list: list[str]) -> set[str]:
+def get_data_number(c: AvoraConstants, tag_list: list[str]) -> list[str]:
     """
-    Retrieve the set of data-number attributes from the provided list of tags. This
-    function parses each tag in the list and extracts the data-number attribute, if
-    present, adding it to a set to ensure uniqueness. The function returns the set of
-    data-number attributes found in the tags.
+    Retrieve the data-number attributes from the provided list of tags in the order
+    they are encountered. This function parses each tag in the list and extracts the
+    data-number attribute, if present, adding it to a list. The function returns the
+    list of data-number attributes found in the tags.
     """
 
-    data_number = set()
+    data_number = []
     for i in tag_list:
         parsed_tag = BeautifulSoup(i, c.HTML_PARSER).find()
         if (
             parsed_tag is not None
             and parsed_tag.get(c.DATA_NUMBER_HTML_ATTRIBUTE) is not None
         ):
-            data_number.add(parsed_tag[c.DATA_NUMBER_HTML_ATTRIBUTE])
+            data_number.append(parsed_tag[c.DATA_NUMBER_HTML_ATTRIBUTE])
     return data_number
 
 
@@ -148,7 +155,7 @@ def insert_tag(
     for i in soup.find_all():
         if i.name == c.STYLE_TAG_NAME:
             i.decompose()
-            continue
+
     tags = soup.find_all()
     html_fragment = BeautifulSoup(
         c.EMPTY_STRING.join(new_changed_strings), c.HTML_PARSER
@@ -227,36 +234,172 @@ def replace_tag(
     it.
     """
 
-    html_fragment = BeautifulSoup(
-        c.EMPTY_STRING.join(new_changed_strings), c.HTML_PARSER
-    )
-    match = []
-    for i in soup.find_all():
-        if i.name == c.STYLE_TAG_NAME:
-            i.decompose()
-            continue
-        if i[c.DATA_NUMBER_HTML_ATTRIBUTE] in get_data_number(c, old_changed_strings):
-            match.append(i)
+    old_data_numbers = get_data_number(c, old_changed_strings)
 
-    for i in html_fragment.find_all():
-        if i.name:
-            if c.CLASS_HTML_ATTRIBUTE in i.attrs:
-                i[
-                    c.CLASS_HTML_ATTRIBUTE
-                ].append(  # pyright: ignore [reportAttributeAccessIssue]
-                    c.INSERTED_HTML_ATTRIBUTE_VALUE
+    matching_tags = []
+    for tag in list(soup.find_all()):
+        if tag.name == c.STYLE_TAG_NAME:
+            continue
+        try:
+            data_number = tag[c.DATA_NUMBER_HTML_ATTRIBUTE]
+        except KeyError:
+            continue
+
+        if data_number in old_data_numbers:
+            matching_tags.append(tag)
+
+    for i, tag in enumerate(matching_tags):
+        if c.CLASS_HTML_ATTRIBUTE in tag.attrs:
+            tag[c.CLASS_HTML_ATTRIBUTE].append(c.DELETED_HTML_ATTRIBUTE_VALUE)
+        else:
+            tag[c.CLASS_HTML_ATTRIBUTE] = [c.DELETED_HTML_ATTRIBUTE_VALUE]
+
+    min_len = min(len(old_changed_strings), len(new_changed_strings))
+
+    for i in range(min_len):
+        old_tag_html = old_changed_strings[i]
+        new_tag_html = new_changed_strings[i]
+
+        old_tag_parsed = BeautifulSoup(old_tag_html, c.HTML_PARSER).find()
+        new_tag_parsed = BeautifulSoup(new_tag_html, c.HTML_PARSER).find()
+
+        old_attrs = {}
+        new_attrs = {}
+        if old_tag_parsed is not None:
+            old_attrs = {
+                k: v
+                for k, v in old_tag_parsed.attrs.items()
+                if k != c.DATA_NUMBER_HTML_ATTRIBUTE
+            }
+        if new_tag_parsed is not None:
+            new_attrs = {
+                k: v
+                for k, v in new_tag_parsed.attrs.items()
+                if k != c.DATA_NUMBER_HTML_ATTRIBUTE
+            }
+
+        same_tag_type = (
+            old_tag_parsed is not None
+            and new_tag_parsed is not None
+            and old_tag_parsed.name == new_tag_parsed.name
+            and old_attrs == new_attrs
+        )
+
+        if same_tag_type:
+            new_tag = BeautifulSoup(new_tag_html, c.HTML_PARSER)
+            for new_tag_item in new_tag.find_all():
+                if c.CLASS_HTML_ATTRIBUTE in new_tag_item.attrs:
+                    new_tag_item[
+                        c.CLASS_HTML_ATTRIBUTE
+                    ].append(  # pyright: ignore [reportAttributeAccessIssue]
+                        c.INSERTED_HTML_ATTRIBUTE_VALUE
+                    )
+                else:
+                    new_tag_item[  # pyright: ignore [reportArgumentType]
+                        c.CLASS_HTML_ATTRIBUTE
+                    ] = [c.INSERTED_HTML_ATTRIBUTE_VALUE]
+            target_tag = (
+                matching_tags[i] if i < len(matching_tags) else matching_tags[-1]
+            )
+            last = target_tag
+            for item in list(new_tag.contents):
+                last.insert_after(item)
+                last = item
+        else:
+            old_text = BeautifulSoup(old_tag_html, c.HTML_PARSER).get_text()
+            new_text = BeautifulSoup(new_tag_html, c.HTML_PARSER).get_text()
+
+            fragments = []
+            for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(
+                None, old_text, new_text
+            ).get_opcodes():
+                if tag == c.EQUAL_OPCODE:
+                    fragments.append(new_text[j1:j2])
+                elif tag == c.REPLACE_OPCODE:
+                    fragments.append(
+                        c.SPAN_DIFF_OPEN_TEMPLATE.format(
+                            class_name=c.INSERTED_HTML_ATTRIBUTE_VALUE
+                        )
+                        + new_text[j1:j2]
+                        + c.SPAN_DIFF_CLOSE
+                    )
+                    fragments.append(
+                        c.SPAN_DIFF_OPEN_TEMPLATE.format(
+                            class_name=c.DELETED_HTML_ATTRIBUTE_VALUE
+                        )
+                        + old_text[i1:i2]
+                        + c.SPAN_DIFF_CLOSE
+                    )
+                elif tag == c.DELETE_OPCODE:
+                    fragments.append(
+                        c.SPAN_DIFF_OPEN_TEMPLATE.format(
+                            class_name=c.DELETED_HTML_ATTRIBUTE_VALUE
+                        )
+                        + old_text[i1:i2]
+                        + c.SPAN_DIFF_CLOSE
+                    )
+                elif tag == c.INSERT_OPCODE:
+                    fragments.append(
+                        c.SPAN_DIFF_OPEN_TEMPLATE.format(
+                            class_name=c.INSERTED_HTML_ATTRIBUTE_VALUE
+                        )
+                        + new_text[j1:j2]
+                        + c.SPAN_DIFF_CLOSE
+                    )
+
+            if fragments:
+                replacement = BeautifulSoup(
+                    c.EMPTY_STRING.join(fragments), c.HTML_PARSER
                 )
+                target_tag = (
+                    matching_tags[i] if i < len(matching_tags) else matching_tags[-1]
+                )
+                last = target_tag
+                for item in list(replacement.contents):
+                    last.insert_after(item)
+                    last = item
+
+    if len(new_changed_strings) > len(old_changed_strings):
+        extra_new = new_changed_strings[min_len:]
+        for new_tag_html in extra_new:
+            new_tag_parsed = BeautifulSoup(new_tag_html, c.HTML_PARSER).find()
+            if new_tag_parsed is not None:
+                new_tag = BeautifulSoup(new_tag_html, c.HTML_PARSER)
+                for new_tag_item in new_tag.find_all():
+                    if c.CLASS_HTML_ATTRIBUTE in new_tag_item.attrs:
+                        new_tag_item[
+                            c.CLASS_HTML_ATTRIBUTE
+                        ].append(  # pyright: ignore [reportAttributeAccessIssue]
+                            c.INSERTED_HTML_ATTRIBUTE_VALUE
+                        )
+                    else:
+                        new_tag_item[  # pyright: ignore [reportArgumentType]
+                            c.CLASS_HTML_ATTRIBUTE
+                        ] = [c.INSERTED_HTML_ATTRIBUTE_VALUE]
+                target_tag = matching_tags[-1] if matching_tags else None
+                if target_tag:
+                    last = target_tag
+                    for item in list(new_tag.contents):
+                        last.insert_after(item)
+                        last = item
             else:
-                i[c.CLASS_HTML_ATTRIBUTE] = [  # pyright: ignore [reportArgumentType]
-                    c.INSERTED_HTML_ATTRIBUTE_VALUE
-                ]
-    if match:
-        match[c.LAST_TAG_INDEX].insert_after(html_fragment)
-        for i in match:
-            if c.CLASS_HTML_ATTRIBUTE in i.attrs:
-                i[c.CLASS_HTML_ATTRIBUTE].append(c.DELETED_HTML_ATTRIBUTE_VALUE)
-            else:
-                i[c.CLASS_HTML_ATTRIBUTE] = [c.DELETED_HTML_ATTRIBUTE_VALUE]
+                new_text = BeautifulSoup(new_tag_html, c.HTML_PARSER).get_text()
+                if new_text:
+                    fragment = (
+                        c.SPAN_DIFF_OPEN_TEMPLATE.format(
+                            class_name=c.INSERTED_HTML_ATTRIBUTE_VALUE
+                        )
+                        + new_text
+                        + c.SPAN_DIFF_CLOSE
+                    )
+                    replacement = BeautifulSoup(fragment, c.HTML_PARSER)
+                    target_tag = matching_tags[-1] if matching_tags else None
+                    if target_tag:
+                        last = target_tag
+                        for item in list(replacement.contents):
+                            last.insert_after(item)
+                            last = item
+
     return soup
 
 
@@ -297,7 +440,7 @@ def validate_diff(
     )
 
     if filecmp.cmp(commit_path, rd.paths.document_path()):
-        raise AvoraException(c.DIFF_ERROR_MESSAGE)
+        raise AvoraException(c.DIFF_NO_CHANGES_ERROR_MESSAGE)
 
 
 def main(

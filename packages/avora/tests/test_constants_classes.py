@@ -165,6 +165,10 @@ AVORA_CONSTANTS_SNAPSHOT: dict[str, object] = {
             font-family: Arial, Helvetica, sans-serif;
         }
 
+        span.inserted, span.deleted {
+            display: inline;
+        }
+
         .inserted {
             background-color: #d4fcbc;
             display: block;
@@ -190,7 +194,16 @@ AVORA_CONSTANTS_SNAPSHOT: dict[str, object] = {
         "You cannot delete 'main'. Please try deleting another branch."
     ),
     "DIFF_COMMAND_NAME": "diff",
+    "DIFF_DATA_NUMBER_ATTRIBUTE_ERROR_MESSAGE": (
+        "Failure to retrieve data-number attribute from HTML element. Please ensure the HTML is valid."
+    ),
     "DIFF_ERROR_MESSAGE": "Failed to generate diff output. Please try again.",
+    "DIFF_INNER_TEXT_ERROR_MESSAGE": (
+        "No inner text found for the diff operation. Please ensure the document is valid and try again."
+    ),
+    "DIFF_NO_CHANGES_ERROR_MESSAGE": (
+        "No differences found between the current document and the entered commit."
+    ),
     "DIFF_OUTPUT_HTML_FILE": "diff.html",
     "DIFF_SUCCESS_MESSAGE": "Commit diff successfully created.",
     "DOCUMENT_DIRECTORY": "docx",
@@ -200,6 +213,7 @@ AVORA_CONSTANTS_SNAPSHOT: dict[str, object] = {
     "DOUBLE_PERIOD": "..",
     "EMAIL_KEY": "email",
     "EMPTY_STRING": "",
+    "EQUAL_OPCODE": "equal",
     "EMPTY_VALUE_ERROR_MESSAGE_TEMPLATE": (
         "{field} cannot be empty. Please provide a valid {field}."
     ),
@@ -418,10 +432,14 @@ AVORA_CONSTANTS_SNAPSHOT: dict[str, object] = {
     "SOURCE_FILE_DOES_NOT_EXIST_ERROR_MESSAGE_TEMPLATE": (
         "Source file '{file_name}' does not exist."
     ),
+    "SPAN_DIFF_CLOSE": "</span>",
+    "SPAN_DIFF_OPEN_TEMPLATE": "<span class='{class_name}'>",
     "STATUS_CODE_MESSAGE_TEMPLATE": "Status Code: {status_code}",
     "STATUS_COMMAND_NAME": "status",
     "STORE_TRUE_ACTION": "store_true",
     "STYLE_TAG_NAME": "style",
+    "TAG_END": ">",
+    "TAG_START": "<",
     "SUBCOMMAND_FIELD_NAME": "subcommand",
     "SWITCH_COMMAND_NAME": "switch",
     "SWITCH_COMMIT_FILE_MISSING_ERROR_MESSAGE_TEMPLATE": (

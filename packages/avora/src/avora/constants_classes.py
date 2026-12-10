@@ -176,6 +176,7 @@ class AvoraConstants:
     DEBUG_FLAG = "--debug"
     DEBUG_FLAG_GENERAL = "debug"
     DEBUG_FLAG_SHORT = "-d"
+    DIFF_DATA_NUMBER_ATTRIBUTE_ERROR_MESSAGE = "Failure to retrieve data-number attribute from HTML element. Please ensure the HTML is valid."
     # the next constants are out of alphabetical order intentionally
     MAIN_BRANCH_NAME = "main"
     UPDATED_BRANCHES_DICT_KEY = "updated_branches"
@@ -190,6 +191,10 @@ class AvoraConstants:
     <style>
         * {
             font-family: Arial, Helvetica, sans-serif;
+        }
+
+        span.inserted, span.deleted {
+            display: inline;
         }
 
         .inserted {
@@ -217,6 +222,10 @@ class AvoraConstants:
         "You cannot delete 'main'. Please try deleting another branch."
     )
     DIFF_ERROR_MESSAGE = "Failed to generate diff output. Please try again."
+    DIFF_INNER_TEXT_ERROR_MESSAGE = "No inner text found for the diff operation. Please ensure the document is valid and try again."
+    DIFF_NO_CHANGES_ERROR_MESSAGE = (
+        "No differences found between the current document and the entered commit."
+    )
     DIFF_OUTPUT_HTML_FILE = "diff.html"
     DIFF_SUCCESS_MESSAGE = "Commit diff successfully created."
     DOCUMENT_DIRECTORY = "docx"
@@ -233,6 +242,7 @@ class AvoraConstants:
         "The entered file '{file_path}' does not exist. Please provide a valid file "
         "path to an existing file."
     )
+    EQUAL_OPCODE = "equal"
     EXPECTED_ERROR_EXIT_CODE = 1
     FILE_START_POSITION = 0
     FIRST_ELEMENT_INDEX = 0
@@ -473,6 +483,8 @@ class AvoraConstants:
     SOURCE_FILE_DOES_NOT_EXIST_ERROR_MESSAGE_TEMPLATE = (
         "Source file '{file_name}' does not exist."
     )
+    SPAN_DIFF_CLOSE = "</span>"
+    SPAN_DIFF_OPEN_TEMPLATE = "<span class='{class_name}'>"
     STATUS_CODE_MESSAGE_TEMPLATE = "Status Code: {status_code}"
     STORE_TRUE_ACTION = "store_true"
     STYLE_TAG_NAME = "style"
@@ -484,6 +496,8 @@ class AvoraConstants:
         "Failed to copy commit file during branch switch. Please try again."
     )
     SWITCH_SUCCESS_MESSAGE_TEMPLATE = "Successfully switched to branch '{branch_name}'."
+    TAG_END = ">"
+    TAG_START = "<"
     TAGS_TO_UNWRAP = (
         "b",
         "i",

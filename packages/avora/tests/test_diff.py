@@ -141,7 +141,7 @@ def test_validate_diff_raises_if_commit_is_latest(
 
     with pytest.raises(AvoraException) as e:
         diff.validate_diff(c, rd, tc.TEST_COMMIT_IDENTIFIER)
-    assert str(e.value) == tc.FAILED_TO_GENERATE_DIFF_OUTPUT_MESSAGE
+    assert str(e.value) == tc.DIFF_NO_CHANGES_ERROR_MESSAGE
 
 
 @pytest.mark.parametrize(
@@ -239,21 +239,24 @@ def test_insert_tag_inserts_tags_correctly(
     [
         (
             AvoraTestConstants.TEST_DIFF_HTML_1_WITH_DATA_NUMBER,
-            ['<strong data-number="3">bold</strong>', '<em data-number="4">'],
+            [
+                '<strong data-number="3">bold</strong>',
+                '<em data-number="4">italic</em>',
+            ],
             ["<div>this is a div</div>", "<p>this is a p</p>"],
-            '<html data-number="0"><body data-number="1"><p data-number="2">Hello <strong data-number="3" class="deleted">bold</strong>, <em data-number="4" class="deleted">italic</em><div class="inserted">this is a div</div><p class="inserted">this is a p</p>, and <u data-number="5">underlined</u> text.</p></body></html>',
+            '<html data-number="0"><body data-number="1"><p data-number="2">Hello <strong class="deleted" data-number="3">bold</strong><span class="inserted">this is a </span><span class="deleted">bol</span>d<span class="inserted">iv</span>, <em class="deleted" data-number="4">italic</em><span class="inserted">th</span>i<span class="inserted">s is </span><span class="deleted">t</span>a<span class="inserted"> p</span><span class="deleted">lic</span>, and <u data-number="5">underlined</u> text.</p></body></html>',
         ),
         (
             AvoraTestConstants.TEST_DIFF_HTML_2_WITH_DATA_NUMBER,
-            ['<b data-number="3">bold</b>', '<i data-number="4">'],
+            ['<b data-number="3">bold</b>', '<i data-number="4">italic</i>'],
             ["<div>this is a div</div>", "<p>this is a p</p>"],
-            '<html data-number="0"><body data-number="1"><h2 data-number="2">Testing <b class="deleted" data-number="3">bold</b> and <i class="deleted" data-number="4">italic</i><div class="inserted">this is a div</div><p class="inserted">this is a p</p> with <u data-number="5">underline</u>.</h2></body></html>',
+            '<html data-number="0"><body data-number="1"><h2 data-number="2">Testing <b class="deleted" data-number="3">bold</b><span class="inserted">this is a </span><span class="deleted">bol</span>d<span class="inserted">iv</span> and <i class="deleted" data-number="4">italic</i><span class="inserted">th</span>i<span class="inserted">s is </span><span class="deleted">t</span>a<span class="inserted"> p</span><span class="deleted">lic</span> with <u data-number="5">underline</u>.</h2></body></html>',
         ),
         (
             "<html data-number='0'><body data-number='1'><style data-number='2'>x</style><p class='foo' data-number='3'>Hello</p></body></html>",
             ["<p data-number='3'>Hello</p>"],
             ["<p class='bar'>new</p>"],
-            "<html data-number='0'><body data-number='1'><p class='foo deleted' data-number='3'>Hello</p><p class='bar inserted'>new</p></body></html>",
+            '<html data-number=\'0\'><body data-number=\'1\'><style data-number=\'2\'>x</style><p class="foo deleted" data-number=\'3\'>Hello</p><span class="inserted">n</span><span class="deleted">H</span>e<span class="inserted">w</span><span class="deleted">llo</span></body></html>',
         ),
     ],
 )
@@ -283,7 +286,7 @@ def test_replace_tag_adds_correct_tags_and_classes(
                 '<em data-number="4">italic</em>',
                 '<u data-number="5">underlined</u>',
             ],
-            {"0", "1", "2", "3", "5", "4"},
+            ["0", "1", "2", "3", "4", "5"],
         ),
         (
             [
@@ -294,12 +297,12 @@ def test_replace_tag_adds_correct_tags_and_classes(
                 '<i data-number="4">italic</i>',
                 '<u data-number="5">underline</u>',
             ],
-            {"4", "2", "3", "0", "5", "1"},
+            ["0", "1", "2", "3", "4", "5"],
         ),
     ],
 )
 def test_get_data_number_returns_set_of_data_numbers(
-    c: AvoraConstants, tag_list: list[str], expected_value: set[str]
+    c: AvoraConstants, tag_list: list[str], expected_value: list[str]
 ) -> None:
     assert diff.get_data_number(c, tag_list) == expected_value
 
@@ -329,7 +332,7 @@ def test_get_data_number_returns_set_of_data_numbers(
                 '<p data-number="5">Fourth</p>',
             ],
             '<p data-number="0">First bold paragraph.</p><h2 data-number="2">Second italic heading.</h2><li data-number="5">Third underlined item.</li>',
-            '<p class="deleted" data-number="0">First bold paragraph.</p><h2 class="deleted" data-number="2">Second italic heading.</h2><h2 class="inserted" data-number="0">Second italic heading. Updated</h2><li data-number="5">Third underlined item.</li><p class="inserted" data-number="5">Fourth</p>',
+            '<p class="deleted" data-number="0">First bold paragraph.</p><span class="inserted">Sec</span><span class="deleted">First b</span>o<span class="inserted">n</span><span class="deleted">l</span>d <span class="inserted">italic heading. U</span>p<span class="inserted">d</span>a<span class="inserted">ted</span><span class="deleted">ragraph.</span><h2 class="deleted" data-number="2">Second italic heading.</h2><li data-number="5">Third underlined item.</li><p class="inserted" data-number="5">Fourth</p>',
         ),
         (
             [
@@ -353,7 +356,7 @@ def test_get_data_number_returns_set_of_data_numbers(
                 '<p data-number="4">4th</p>',
             ],
             '<h1 data-number="0">Project Overview</h1><p data-number="1">Review the first draft before adding new details.</p><li data-number="5">Check the formatting.</li>',
-            '<h1 data-number="0">Project Overview</h1><p class="deleted" data-number="1">Review the first draft before adding new details.</p><li class="deleted" data-number="5">Check the formatting.</li><li class="inserted" data-number="2">Check the formatting. Edited</li><p class="inserted" data-number="4">4th</p>',
+            '<h1 data-number="0">Project Overview</h1><p class="deleted" data-number="1">Review the first draft before adding new details.</p><span class="inserted">Ch</span><span class="deleted">R</span>e<span class="inserted">ck</span><span class="deleted">view</span> the f<span class="deleted">irst draft bef</span>or<span class="inserted">m</span><span class="deleted">e </span>a<span class="inserted">tt</span><span class="deleted">dd</span>ing<span class="inserted">.</span> <span class="inserted">Edit</span><span class="deleted">n</span>e<span class="deleted">w </span>d<span class="deleted">etails.</span><li class="deleted" data-number="5">Check the formatting.</li><span class="inserted">4</span><span class="deleted">Check </span>th<span class="deleted">e formatting.</span>',
         ),
         (
             ["<p>a</p>", "<p>b</p>"],

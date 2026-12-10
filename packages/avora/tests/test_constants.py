@@ -150,6 +150,10 @@ class AvoraTestConstants:
             font-family: Arial, Helvetica, sans-serif;
         }
 
+        span.inserted, span.deleted {
+            display: inline;
+        }
+
         .inserted {
             background-color: #d4fcbc;
             display: block;
@@ -180,6 +184,9 @@ class AvoraTestConstants:
     DESTINATION_DIRECTORY = "destination"
     DIFF_COMMAND_NAME = "diff"
     DIFF_ERROR_MESSAGE = "Failed to generate diff output. Please try again."
+    DIFF_NO_CHANGES_ERROR_MESSAGE = (
+        "No differences found between the current document and the entered commit."
+    )
     DIFF_HTML_FILE = "diff.html"
     DIFF_OUTPUT_HTML_FILE = "diff.html"
     DIFF_SUCCESS_MESSAGE = "Commit diff successfully created."
@@ -778,6 +785,10 @@ class AvoraTestConstants:
     <style>
         * {
             font-family: Arial, Helvetica, sans-serif;
+        }
+
+        span.inserted, span.deleted {
+            display: inline;
         }
 
         .inserted {
