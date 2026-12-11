@@ -4,7 +4,18 @@ All notable changes to Avora are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [v0.2.0.dev1](https://github.com/Avora-Docx/Avora-Docx/releases/tag/v0-2-0-dev1) - 2026-11-23
+## [v0.2.0](https://github.com/Avora-Docx/Avora-Docx/releases/tag/v0-2-0-alpha) - 2026-12-10
+
+### Changed
+
+- Enhanced the diff algorithm: improved tag replacement and insertion logic and HTML redline generation.
+
+### Added
+
+- Added validation and error handling for diff processing, including `data-number` attributes and missing inner text.
+- Added span diff templates to `AvoraConstants`.
+
+## [v0.2.0.dev1](https://github.com/Avora-Docx/Avora-Docx/releases/tag/v0-2-0-dev-1) - 2026-11-23
 
 ### Security
 
