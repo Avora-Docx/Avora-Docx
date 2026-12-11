@@ -15,7 +15,7 @@ from pathlib import Path
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import StreamingResponse
 from filelock import FileLock
-from remote_avora.constants_classes import RemoteAvoraConstants
+from remote_avora._internal.constants_classes import RemoteAvoraConstants
 
 
 @dataclass(frozen=True, slots=True)

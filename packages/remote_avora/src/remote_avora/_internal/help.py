@@ -1,4 +1,4 @@
-from remote_avora.constants_classes import RemoteAvoraConstants
+from remote_avora._internal.constants_classes import RemoteAvoraConstants
 
 
 def print_help(rc: RemoteAvoraConstants) -> None:

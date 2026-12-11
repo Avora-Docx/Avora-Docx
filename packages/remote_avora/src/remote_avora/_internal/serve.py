@@ -4,9 +4,9 @@ from pathlib import Path
 
 import uvicorn
 from fastapi.staticfiles import StaticFiles
-from remote_avora.constants_classes import RemoteAvoraConstants
-from remote_avora.exceptions import RemoteAvoraException
-from remote_avora.main import app
+from remote_avora._internal.constants_classes import RemoteAvoraConstants
+from remote_avora._internal.exceptions import RemoteAvoraException
+from remote_avora._internal.main import app
 
 logger = logging.getLogger(__name__)
 

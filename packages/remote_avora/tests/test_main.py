@@ -13,8 +13,8 @@ from unittest import mock
 
 import pytest
 from fastapi import HTTPException, UploadFile
-from remote_avora import main
-from remote_avora.constants_classes import RemoteAvoraConstants
+from remote_avora._internal import main
+from remote_avora._internal.constants_classes import RemoteAvoraConstants
 from test_constants import AvoraTestConstants
 
 

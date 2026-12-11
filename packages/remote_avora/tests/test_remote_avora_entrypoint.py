@@ -7,10 +7,10 @@ from typing import Any, Callable
 from unittest.mock import MagicMock
 
 import pytest
-from remote_avora import help
+from remote_avora._internal import help
 from remote_avora import remote_avora_entrypoint as remote_avora
-from remote_avora import serve
-from remote_avora.constants_classes import RemoteAvoraConstants
+from remote_avora._internal import serve
+from remote_avora._internal.constants_classes import RemoteAvoraConstants
 from test_constants import AvoraTestConstants
 
 

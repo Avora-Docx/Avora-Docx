@@ -1,8 +1,8 @@
 """Tests for ``remote_avora.help``."""
 
 import pytest
-from remote_avora import help
-from remote_avora.constants_classes import RemoteAvoraConstants
+from remote_avora._internal import help
+from remote_avora._internal.constants_classes import RemoteAvoraConstants
 from test_constants import AvoraTestConstants
 
 

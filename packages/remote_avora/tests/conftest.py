@@ -2,7 +2,7 @@ from types import FunctionType, SimpleNamespace
 from typing import Any
 
 import pytest
-from remote_avora.constants_classes import RemoteAvoraConstants
+from remote_avora._internal.constants_classes import RemoteAvoraConstants
 from test_constants import AvoraTestConstants
 
 

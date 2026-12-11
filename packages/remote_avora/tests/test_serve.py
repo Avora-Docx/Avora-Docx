@@ -8,9 +8,9 @@ from unittest import mock
 
 import pytest
 import uvicorn
-from remote_avora import serve
-from remote_avora.constants_classes import RemoteAvoraConstants
-from remote_avora.exceptions import RemoteAvoraException
+from remote_avora._internal import serve
+from remote_avora._internal.constants_classes import RemoteAvoraConstants
+from remote_avora._internal.exceptions import RemoteAvoraException
 from test_constants import AvoraTestConstants
 
 
